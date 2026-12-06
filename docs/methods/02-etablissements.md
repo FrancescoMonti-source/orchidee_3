@@ -39,17 +39,30 @@ the perimeter as an open question (SPF p. 6).
 ### 2. Multi-Site Identification via Functional Units (UF)
 In routine hospital data warehouses (such as Rouen's EDSH), individual clinical rows carry the functional unit code (`SEJUF`), but do not carry a bare establishment identification number:
 - ORCHIDEE runs against the hospital group's clinical data warehouse as a unified execution representing the legal entity (**FINESS juridique**, e.g. `760780248` for CHU de Rouen).
-- Physical geographic sites (**FINESS géographique**, e.g. Hôpital Charles-Nicolle `760000399`, Hôpital de Bois-Guillaume `760000407`, etc.) are resolved automatically by mapping the functional unit through the annual structural snapshot:
+- The annual establishment structure (`unit_mapping`, see [chapter 05](05-structure.md)) maps each UF (`SEJUF`) to one geographic site code (`finess_geo`). Several UFs can share the same **FINESS géographique**, for example that of Hôpital Charles-Nicolle (`760000399`) or Hôpital de Bois-Guillaume (`760000407`):
   $$\text{SEJUF} \longrightarrow \text{finess\_geo}$$
 - Data is **never split into artificial separate database extracts**. Instead, physical site identity is modeled as a native stratum dimension within the single **tall indicator table** (`ADR-0008`):
   - `stratum_dimension = "overall"`: represents the whole hospital group (*FINESS juridique*).
   - `stratum_dimension = "finess_geo"`: represents the site-specific indicator for that physical campus (*FINESS géographique*).
 
-### 3. Patient Movements and Inter-Site Transfers
-When patients transfer between physical campuses within the hospital group:
-- Isolate attribution strictly follows the functional unit where the sample was collected at the sample timestamp (`SEJUF` $\rightarrow$ `finess_geo`), in accordance with `ADR-0006` and `ADR-0009`.
-- Exposure days ($JH$) accumulate in the clinical unit where the patient physically resided.
-- Transferring between physical sites requires no retrospective heuristics: each campus receives the bacteremic events and exposure days that occurred during the patient's presence on that campus.
+### 3. Geographic Site Attribution
+
+For each perimeter, first assign the isolate to a UF under
+[chapter 05](05-structure.md). Then look up that UF's `finess_geo` in the
+annual establishment structure. When chapter 05 attributes a sample to an
+active inpatient movement at collection time, use that movement's UF.
+
+For a diagnostic sample collected in Emergency before inpatient admission:
+
+- `emergency_ta10` uses the Emergency UF and its geographic site.
+- `spares_ed24h`, when the linkage succeeds, uses the first eligible receiving
+  inpatient UF and its geographic site
+  ([ADR-0009](../adr/0009-emergency-pre-admission-samples-link-to-inpatient-stay.md)).
+
+The two UFs can map to the same geographic site or to different sites. For
+hospitalisation exposure, look up the geographic site of each eligible movement
+interval from its own UF using the same structure snapshot. See
+[chapter 04](04-donnees-activite.md).
 
 ---
 
@@ -62,7 +75,7 @@ All witnesses measured on real Rouen data (`data/bact22_24`, `data/pmsi`, `ref/r
 | 02.1 | Residential care (EHPAD) | excluded from acute surveillance | pooled with acute hospital | prevents chronic elderly carriage from distorting acute inpatient resistance rates; EHPAD reported to PRIMO |
 | 02.2 | Data warehouse scope | unified run over legal establishment (*FINESS juridique*) | partition extract by physical site | eliminates operational ETL duplication; whole hospital group processed in one pass |
 | 02.3 | Multi-site granularity | stratum dimension in tall indicator table (`finess_geo`) | separate files per physical campus | single deliverable answers both whole-group reporting and site-specific benchmarking (`ADR-0008`) |
-| 02.4 | Inter-site transfers | strict unit attribution at sample timestamp | assign to originating campus | preserves physical bed exposure linkage; transfer events bounded by `SEJUF` movement intervals |
+| 02.4 | Geographic site attribution | use the FINESS geographic code of the UF assigned by the perimeter | always use the collection campus | inpatient attribution follows the active movement at collection time, and pre-admission linkage uses the receiving UF ([chapter 05](05-structure.md)) |
 
 Unproven: **0 of 4**.
 

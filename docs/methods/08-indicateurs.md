@@ -69,11 +69,15 @@ holding one row per indicator, period, stratum, and sample scope.
 Each row carries:
 - `indicator_id`, `bacterium`, `antibiotic_group`
 - `period_grain` (`annual`, `monthly`), `period`
-- `stratum_dimension` (`overall`, `discipline_sector`, `department`), `stratum_value`
+- `stratum_dimension` (`overall`, `discipline_sector`, `department`, `finess_geo`), `stratum_value`
 - `sample_scope` (`all_diagnostic`, `hemoculture`)
 - `numerator`, `denominator`, `indicator_value`
 - `tested_isolates`, `total_isolates`, `coverage_pct`
 - Provenance metadata: `exposure_profile` (`midnight_presence`, `hours`), `perimeter_version` (identifying the named perimeter — `spares_strict`, `spares_ed24h`, or `emergency_ta10` — and structure snapshot), `deduplication_hash`
+
+For `stratum_dimension = "finess_geo"`, `stratum_value` is the FINESS geographic
+code obtained from the UF assigned to each isolate in that perimeter. See
+[chapter 02](02-etablissements.md#3-geographic-site-attribution).
 
 For `spares_strict` and `spares_ed24h`, both resistance proportions (`%R`) and
 incidence densities (`DI` per 1 000 $JH$) are produced. For `emergency_ta10`,
@@ -125,6 +129,8 @@ over isolates tested for that molecule ($n / N_{\text{tested}}$).
 Incidence density divides strictly by the **exposure derived from movement intervals** for the
 matching perimeter, as settled in `04-donnees-activite.md` (decisions 04.1 and 04.7). Section 08
 does not define a new exposure measure; it consumes the exposure table produced under Section 04.
+For a geographic site row, use the exposure for the same FINESS geographic
+code, period and perimeter, based on the UFs of the eligible movement intervals.
 The comparability witness at Rouen in 2024 uses the `midnight_presence` profile (**355 246 JH**,
 decision 04.3); using the canonical `occupancy hours` profile (**356 492 JH**, decision 04.2) yields
 an identical rounded rate of 0.236 / 1 000 JH.
