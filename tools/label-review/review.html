@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revue des libellés</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --ink: #1f2a37; --muted: #5b6878; --line: #dde2e8;
+  --accent: #30465d; --ok: #1f7a4d; --ok-bg: #e5f4ec; --fix: #b4541a; --fix-bg: #fcece2;
+  --unsure: #7a5a00; --unsure-bg: #fdf4d6; --note-bg: #fff8e1; --focus: #3a6ea5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181d; --card: #1d232a; --ink: #e6eaef; --muted: #9aa6b4; --line: #2e3640;
+    --accent: #8fb3d9; --ok: #5cc795; --ok-bg: #173527; --fix: #f0a070; --fix-bg: #3a2418;
+    --unsure: #e6c35c; --unsure-bg: #352d12; --note-bg: #2c2817; --focus: #7fb0e6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 17px; margin: 0 auto 0 0; }
+input[type=text], input[type=search], textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 5px 10px; }
+button:hover { border-color: var(--muted); }
+.progress { flex: 1 1 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; }
+.progress span { display: block; height: 100%; }
+.tabs, .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button[aria-pressed=true], .filters button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.count { opacity: .75; font-size: 13px; }
+main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 80px; }
+.help { color: var(--muted); font-size: 13px; margin: 4px 0 12px; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 12px; background: var(--card); }
+.item { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; outline: none; }
+.item:focus { box-shadow: 0 0 0 2px var(--focus); }
+.item.ok { border-left-color: var(--ok); }
+.item.fix { border-left-color: var(--fix); }
+.item.unsure { border-left-color: var(--unsure); }
+.label { font-weight: 650; font-size: 16px; overflow-wrap: anywhere; }
+.prop { margin-top: 2px; }
+.prop b { font-weight: 600; }
+.note { background: var(--note-bg); border-radius: 5px; padding: 3px 7px; margin-top: 5px; font-size: 14px; }
+.meta { color: var(--muted); font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-direction: column; gap: 5px; min-width: 128px; }
+.actions button { text-align: left; }
+.actions .ok[aria-pressed=true] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.actions .fix[aria-pressed=true] { background: var(--fix-bg); border-color: var(--fix); color: var(--fix); font-weight: 600; }
+.actions .unsure[aria-pressed=true] { background: var(--unsure-bg); border-color: var(--unsure); color: var(--unsure); font-weight: 600; }
+.comment { grid-column: 1 / -1; display: none; }
+.item.fix .comment, .item.unsure .comment, .item.has-comment .comment { display: block; }
+.comment textarea { width: 100%; min-height: 54px; resize: vertical; }
+.stamp { color: var(--muted); font-size: 12px; }
+.empty { color: var(--muted); padding: 30px 0; text-align: center; }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 8px 14px; border-radius: 6px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; }
+.bulk { display: none; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--ok-bg); border: 1px solid var(--ok); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; }
+.bulk.show { display: flex; }
+@media (max-width: 640px) {
+  .item { grid-template-columns: 1fr; }
+  .actions { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+  .help .keys { display: none; }
+  header { position: static; }
+}
+.catalogue { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.catalogue label { display: flex; flex-direction: column; gap: 3px; }
+.catalogue select { font: inherit; color: var(--ink); background: var(--card); padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Revue des libellés · ORCHIDEE v3</h1>
+    <label>Relecteur <input type="text" id="reviewer" placeholder="Nom" size="14"></label>
+    <button id="catalogue-open">Ouvrir un catalogue Excel (.xlsx)</button>
+    <input type="file" id="catalogue-file" accept=".xlsx" hidden>
+    <button id="example">Essayer avec un exemple fictif</button>
+    <button id="export" title="Enregistrer les décisions dans un fichier Excel">Exporter les décisions</button>
+    <button id="import" title="Reprendre des décisions exportées">Importer des décisions…</button>
+    <input type="file" id="file" accept=".xlsx,.csv" hidden>
+    <div class="progress" id="progress" aria-label="Avancement"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="filters" id="filters"></div>
+    <input type="search" id="search" placeholder="Rechercher un libellé ou une proposition" style="flex:1 1 220px">
+  </div>
+</header>
+<main>
+  <div class="catalogue" id="choose-columns" hidden>
+    <label>Catalogue <select id="catalogue-type"><option value="mo">Micro-organismes</option><option value="ab">Antibiotiques et tests</option></select></label>
+    <label>Étiquette d’origine <select id="catalogue-label"></select></label>
+    <label>Proposition AMR <select id="catalogue-amr"></select></label>
+    <button id="load-catalogue" disabled>Ouvrir la revue</button>
+  </div>
+  <p class="help" id="catalogue-status" role="status">Premier onglet du .xlsx, avec les titres en première ligne. Choisissez les deux colonnes à relire.</p>
+  <p class="help" id="review-help" hidden>Accepter si la proposition est juste. Corriger ou Incertain sinon, et écrire la correction ou la question.
+    Les décisions sont enregistrées dans ce navigateur pour chaque catalogue. Exportez-les pour les conserver ou les reprendre ailleurs.
+    <span class="keys"><br>Clavier : <kbd>↓</kbd><kbd>↑</kbd> ligne suivante ou précédente, <kbd>A</kbd> accepter, <kbd>C</kbd> corriger, <kbd>I</kbd> incertain, <kbd>Suppr</kbd> effacer la décision.</span></p>
+  <div class="bulk" id="bulk"></div>
+  <div id="list"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+  // XLSX stores the worksheet XML in a ZIP. The reader needs stored and deflated entries.
+  function readZip(contents) {
+    const bytes = new Uint8Array(contents);
+    const view = new DataView(contents);
+    const decoder = new TextDecoder();
+    let end = bytes.length - 22;
+    const earliest = Math.max(0, end - 65535);
+    while (end >= earliest && (view.getUint32(end, true) !== 0x06054b50 || end + 22 + view.getUint16(end + 20, true) !== bytes.length)) end -= 1;
+    if (end < earliest) throw new Error("Ouvrez un fichier Excel au format .xlsx.");
+
+    const entries = new Map();
+    let central = view.getUint32(end + 16, true);
+    for (let index = 0; index < view.getUint16(end + 10, true); index += 1) {
+      if (view.getUint32(central, true) !== 0x02014b50) throw new Error("Le classeur Excel ne peut pas être lu.");
+      const length = view.getUint16(central + 28, true);
+      const name = decoder.decode(bytes.subarray(central + 46, central + 46 + length));
+      const local = view.getUint32(central + 42, true);
+      if (view.getUint32(local, true) !== 0x04034b50) throw new Error("Le classeur Excel ne peut pas être lu.");
+      const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      entries.set(name, { method: view.getUint16(central + 10, true), start, size: view.getUint32(central + 20, true) });
+      central += 46 + length + view.getUint16(central + 30, true) + view.getUint16(central + 32, true);
+    }
+    return async (name) => {
+      const entry = entries.get(name);
+      if (!entry) return undefined;
+      const compressed = bytes.subarray(entry.start, entry.start + entry.size);
+      if (entry.method === 0) return decoder.decode(compressed);
+      if (entry.method !== 8) throw new Error("Ce mode de compression Excel n’est pas pris en charge.");
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return decoder.decode(await new Response(stream).arrayBuffer());
+    };
+  }
+
+  // The download is a plain ZIP with stored XML entries and no formulas or macros.
+  function writeZip(files, mimeType) {
+    const encoder = new TextEncoder();
+    const header = (size, fields16, fields32) => {
+      const bytes = new Uint8Array(size);
+      const view = new DataView(bytes.buffer);
+      for (const [offset, value] of fields16) view.setUint16(offset, value, true);
+      for (const [offset, value] of fields32) view.setUint32(offset, value, true);
+      return bytes;
+    };
+    const localParts = [];
+    const centralParts = [];
+    let localLength = 0;
+    let centralLength = 0;
+    for (const [path, content] of files) {
+      const name = encoder.encode(path);
+      const data = encoder.encode(content);
+      let checksum = 0xffffffff;
+      for (const byte of data) {
+        checksum ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) checksum = (checksum >>> 1) ^ ((checksum & 1) ? 0xedb88320 : 0);
+      }
+      checksum = (checksum ^ 0xffffffff) >>> 0;
+      localParts.push(header(30, [[4, 20], [12, 0x21], [26, name.length]], [[0, 0x04034b50], [14, checksum], [18, data.length], [22, data.length]]), name, data);
+      centralParts.push(header(46, [[4, 20], [6, 20], [14, 0x21], [28, name.length]], [[0, 0x02014b50], [16, checksum], [20, data.length], [24, data.length], [42, localLength]]), name);
+      localLength += 30 + name.length + data.length;
+      centralLength += 46 + name.length;
+    }
+    const end = header(22, [[8, files.length], [10, files.length]], [[0, 0x06054b50], [12, centralLength], [16, localLength]]);
+    return new Blob([...localParts, ...centralParts, end], { type: mimeType });
+  }
+
+  const spreadsheetType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const spreadsheetNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const relationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const packageNamespace = "http://schemas.openxmlformats.org/package/2006";
+  const tagged = (node, name) => Array.from(node.getElementsByTagNameNS("*", name));
+
+  function readString(node) {
+    return Array.from(node.children).filter((child) => ["t", "r"].includes(child.localName))
+      .map((child) => child.localName === "t" ? child.textContent : tagged(child, "t")[0]?.textContent ?? "")
+      .join("");
+  }
+
+  async function readWorkbook(contents) {
+    const readEntry = readZip(contents);
+    const parser = new DOMParser();
+    async function readXml(path) {
+      const xml = await readEntry(path);
+      if (xml === undefined) return undefined;
+      const document = parser.parseFromString(xml, "application/xml");
+      if (tagged(document, "parsererror").length) throw new Error("Le classeur Excel ne peut pas être lu.");
+      return document;
+    }
+
+    const workbook = await readXml("xl/workbook.xml");
+    const relations = await readXml("xl/_rels/workbook.xml.rels");
+    if (!workbook || !relations) throw new Error("Ouvrez un fichier Excel au format .xlsx.");
+    const firstSheet = tagged(workbook, "sheet")[0];
+    const sheetId = Array.from(firstSheet?.attributes ?? []).find((attribute) => attribute.localName === "id")?.value;
+    const relation = tagged(relations, "Relationship").find((item) => item.getAttribute("Id") === sheetId);
+    if (!relation?.getAttribute("Type")?.endsWith("/worksheet")) throw new Error("Le premier onglet doit être une feuille de calcul.");
+    const target = relation.getAttribute("Target");
+    const sheetPath = new URL(target, "https://xlsx.invalid/xl/workbook.xml").pathname.slice(1);
+    const sheet = await readXml(sheetPath);
+    if (!sheet) throw new Error("Le premier onglet du classeur ne peut pas être lu.");
+    const stringTable = await readXml("xl/sharedStrings.xml");
+    const shared = stringTable ? tagged(stringTable, "si").map(readString) : [];
+
+    const rows = tagged(sheet, "row").map((row) => {
+      const cells = [];
+      for (const cell of tagged(row, "c")) {
+        const address = cell.getAttribute("r")?.match(/^[A-Z]+/i)?.[0];
+        const column = address ? [...address.toUpperCase()].reduce((number, letter) => number * 26 + letter.charCodeAt(0) - 64, 0) - 1 : cells.length;
+        const type = cell.getAttribute("t");
+        const raw = tagged(cell, "v")[0]?.textContent ?? "";
+        const inline = tagged(cell, "is")[0];
+        const value = type === "s" ? shared[Number(raw)] ?? "" : inline ? readString(inline) : raw;
+        if (value !== "") cells[column] = value;
+      }
+      return { index: row.getAttribute("r"), cells };
+    });
+    const firstRow = rows[0];
+    const width = rows.reduce((maximum, { cells }) => Math.max(maximum, cells.length), 0);
+    if (!firstRow || (firstRow.index && firstRow.index !== "1") || width < 2) {
+      throw new Error("Placez les titres en première ligne, avec au moins deux colonnes.");
+    }
+    const fill = (cells) => Array.from({ length: width }, (_, index) => cells[index] ?? "");
+    return {
+      name: firstSheet.getAttribute("name"),
+      headers: fill(firstRow.cells),
+      data: rows.slice(1).filter(({ cells }) => cells.length).map(({ cells }) => fill(cells)),
+      rowNumbers: rows.slice(1).filter(({ cells }) => cells.length).map(({ index }) => Number(index) || undefined),
+    };
+  }
+
+  function escapeXml(value) {
+    return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\r", "&#13;");
+  }
+
+  function writeWorkbook(headers, data) {
+    const toLetters = (index) => index < 26 ? String.fromCharCode(index + 65) : toLetters(Math.floor(index / 26) - 1) + String.fromCharCode(index % 26 + 65);
+    const rows = [headers, ...data].map((row, index) => {
+      const cells = row.map((value, column) => `<c r="${toLetters(column)}${index + 1}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`);
+      return `<row r="${index + 1}">${cells.join("")}</row>`;
+    }).join("");
+    return writeZip([
+      ["[Content_Types].xml", `<Types xmlns="${packageNamespace}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+      ["_rels/.rels", `<Relationships xmlns="${packageNamespace}/relationships"><Relationship Id="rId1" Type="${relationshipNamespace}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml", `<workbook xmlns="${spreadsheetNamespace}" xmlns:r="${relationshipNamespace}"><sheets><sheet name="Décisions" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+      ["xl/_rels/workbook.xml.rels", `<Relationships xmlns="${packageNamespace}/relationships"><Relationship Id="rId1" Type="${relationshipNamespace}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+      ["xl/worksheets/sheet1.xml", `<worksheet xmlns="${spreadsheetNamespace}"><sheetData>${rows}</sheetData></worksheet>`],
+    ], spreadsheetType);
+  }
+</script>
+<script>
+let ITEMS = [];
+const KEY = "orchidee-rennes-revue-xlsx";
+const TABS = { mo: "Micro-organismes", ab: "Antibiotiques et tests" };
+const DECISION_FR = { ok: "Accepter", fix: "Corriger", unsure: "Incertain" };
+const FILTERS = [
+  ["todo", "À faire"], ["note", "Avec point à vérifier"], ["plain", "Sans remarque"],
+  ["ok", "Acceptées"], ["fix", "À corriger"], ["unsure", "Incertaines"], ["all", "Toutes"]
+];
+const id = it => it.key;
+const catalogueKeys = new Map();
+const state = { reviewer: "", decisions: Object.create(null) };
+try { state.reviewer = localStorage.getItem(KEY + "-reviewer") || ""; } catch (e) {}
+let pendingCatalogue;
+
+
+let saveOk = true;
+function save() {
+  try {
+    localStorage.setItem(KEY + "-reviewer", state.reviewer);
+    for (const [tab, key] of catalogueKeys) {
+      const entries = ITEMS.filter(it => it.t === tab && state.decisions[id(it)]).map(it => [id(it), state.decisions[id(it)]]);
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(entries)));
+    }
+    saveOk = true;
+  } catch (e) {
+    if (saveOk) toast("Ce navigateur n’enregistre pas : exportez vos décisions avant de fermer.");
+    saveOk = false;
+  }
+}
+let view = { tab: "mo", filter: "todo", q: "" };
+try { Object.assign(view, JSON.parse(localStorage.getItem(KEY + "-view")) || {}); } catch (e) {}
+const saveView = () => { try { localStorage.setItem(KEY + "-view", JSON.stringify(view)); } catch (e) {} };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3500); }
+
+function matches(it, f) {
+  const d = (state.decisions[id(it)] || {}).d;
+  if (f === "todo") return !d;
+  if (f === "note") return !d && it.n;
+  if (f === "plain") return !d && !it.n;
+  if (f === "all") return true;
+  return d === f;
+}
+let sticky = new Set();   // lines being corrected stay in view until the reader moves elsewhere
+function visible() {
+  const q = view.q.trim().toLowerCase();
+  return ITEMS.filter(it => it.t === view.tab && (matches(it, view.filter) || sticky.has(id(it))) &&
+    (!q || (it.l + " " + it.p + " " + it.n + " " + it.a).toLowerCase().includes(q)));
+}
+
+function renderBars() {
+  const tabItems = ITEMS.filter(it => it.t === view.tab);
+  $("#tabs").innerHTML = Object.entries(TABS).map(([k, name]) => {
+    const all = ITEMS.filter(it => it.t === k), done = all.filter(it => (state.decisions[id(it)] || {}).d).length;
+    return `<button data-tab="${k}" aria-pressed="${k === view.tab}">${name} <span class="count">${done}/${all.length}</span></button>`;
+  }).join("");
+  $("#filters").innerHTML = FILTERS.map(([k, name]) =>
+    `<button data-filter="${k}" aria-pressed="${k === view.filter}">${name} <span class="count">${tabItems.filter(it => matches(it, k)).length}</span></button>`).join("");
+  const n = { ok: 0, fix: 0, unsure: 0 };
+  for (const it of tabItems) { const d = (state.decisions[id(it)] || {}).d; if (d) n[d]++; }
+  const pct = k => (tabItems.length ? 100 * n[k] / tabItems.length : 0) + "%";
+  $("#progress").innerHTML = `<span style="width:${pct("ok")};background:var(--ok)"></span><span style="width:${pct("fix")};background:var(--fix)"></span><span style="width:${pct("unsure")};background:var(--unsure)"></span>`;
+  $("#progress").title = `${n.ok} acceptées, ${n.fix} à corriger, ${n.unsure} incertaines sur ${tabItems.length}`;
+}
+
+function itemHtml(it, i) {
+  const dec = state.decisions[id(it)] || {};
+  const btn = (k, text) => `<button class="${k}" data-act="${k}" aria-pressed="${dec.d === k}">${text}</button>`;
+  return `<article class="item ${dec.d || ""} ${dec.c ? "has-comment" : ""}" tabindex="0" data-i="${i}">
+    <div>
+      <div class="label">${esc(it.l)}</div>
+      <div class="prop">Proposition : <b>${esc(it.p || "Aucune proposition")}</b></div>
+      ${it.n ? `<div class="note">${esc(it.n)}</div>` : ""}
+      <div class="meta">Ligne ${it.row} du catalogue</div>
+    </div>
+    <div class="actions">${it.p ? btn("ok", "✓ Accepter") : ""}${btn("fix", "✎ Corriger")}${btn("unsure", "? Incertain")}
+      ${dec.d ? `<span class="stamp">${esc([dec.by, dec.at].filter(Boolean).join(" · "))}</span>` : ""}</div>
+    <div class="comment"><textarea placeholder="${dec.d === "unsure" ? "Votre question" : "Identité correcte ou commentaire"}">${esc(dec.c || "")}</textarea></div>
+  </article>`;
+}
+
+let shown = [];
+function render(focusIndex) {
+  renderBars();
+  const ready = ITEMS.some(it => it.t === view.tab);
+  $("#review-help").hidden = !ready;
+  $("#export").disabled = !ITEMS.length;
+  $("#import").disabled = !ITEMS.length;
+  shown = visible();
+  $("#list").innerHTML = shown.length ? shown.map(itemHtml).join("")
+    : `<div class="empty">${!ready ? "Ouvrez un catalogue Excel ou essayez l’exemple fictif." : view.filter === "todo" ? "Tout est fait dans cet onglet. Pensez à exporter vos décisions." : "Aucune ligne."}</div>`;
+  const plain = view.filter === "plain" ? shown.filter(it => matches(it, "plain") && it.bulk).length : 0;
+  $("#bulk").className = "bulk" + (plain ? " show" : "");
+  $("#bulk").innerHTML = plain ? `Ces ${plain} lignes n'ont pas de remarque : la proposition reprend le libellé.
+    Parcourez-les, puis <button id="bulk-ok">Accepter ces ${plain} lignes</button>` : "";
+  if (focusIndex != null && shown.length) {
+    const el = $(`.item[data-i="${Math.min(focusIndex, shown.length - 1)}"]`);
+    if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: "nearest" }); }
+  }
+}
+
+function decide(i, d, keepPlace) {
+  const it = shown[i]; if (!it || (d === "ok" && !it.p)) return;
+  const k = id(it), cur = state.decisions[k];
+  if (!d || (cur && cur.d === d && !keepPlace)) state.decisions[k] = { d: "", c: "", p: it.p, by: state.reviewer, at: new Date().toISOString().slice(0, 10) };
+  else state.decisions[k] = { d, c: cur ? cur.c : "", p: it.p, by: state.reviewer, at: new Date().toISOString().slice(0, 10) };
+  save();
+  if (d === "fix" || d === "unsure") sticky.add(k); else sticky.delete(k);
+  const leaves = !matches(it, view.filter) && !sticky.has(k);
+  render(leaves ? i : (d === "ok" ? i + 1 : i));
+  if (d === "fix" || d === "unsure") { const el = $(`.item[data-i="${i}"] textarea`); if (el) el.focus(); }
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.tab) { view.tab = t.dataset.tab; sticky.clear(); saveView(); render(0); return; }
+  if (t.dataset.filter) { view.filter = t.dataset.filter; sticky.clear(); saveView(); render(0); return; }
+  if (t.dataset.act) { decide(+t.closest(".item").dataset.i, t.dataset.act); return; }
+  if (t.id === "bulk-ok") {
+    const today = new Date().toISOString().slice(0, 10);
+    const pending = shown.filter(it => matches(it, "plain") && it.bulk);
+    for (const it of pending) state.decisions[id(it)] = { d: "ok", c: "", p: it.p, by: state.reviewer, at: today };
+    save(); toast(`${pending.length} lignes acceptées.`); render(0); return;
+  }
+  if (t.id === "export") exportDecisions();
+  if (t.id === "import") $("#file").click();
+});
+document.addEventListener("input", e => {
+  if (e.target.matches(".comment textarea")) {
+    const it = shown[+e.target.closest(".item").dataset.i], k = id(it);
+    if (!(state.decisions[k] || {}).d) state.decisions[k] = { d: "unsure", c: "", p: it.p, by: state.reviewer, at: new Date().toISOString().slice(0, 10) };
+    state.decisions[k].c = e.target.value; save();
+  } else if (e.target.id === "reviewer") { state.reviewer = e.target.value.trim(); save(); }
+  else if (e.target.id === "search") { view.q = e.target.value; render(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("button")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;   // leave browser shortcuts (Ctrl+C, Cmd+A...) alone
+  if (e.target.matches("textarea, input, select")) {
+    if (e.key === "Escape") { const it = e.target.closest(".item"); (it || document.body).focus(); }
+    return;
+  }
+  const cur = document.activeElement.closest && document.activeElement.closest(".item");
+  const i = cur ? +cur.dataset.i : -1;
+  const go = j => { const el = $(`.item[data-i="${Math.max(0, Math.min(j, shown.length - 1))}"]`); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: "nearest" }); } };
+  const k = e.key.toLowerCase();
+  if (k === "arrowdown" || k === "j") { go(i + 1); e.preventDefault(); }
+  else if (k === "arrowup" || k === "k") { go(i - 1); e.preventDefault(); }
+  else if (i < 0) return;
+  else if (k === "a" || k === "v" || k === "enter") { decide(i, "ok", true); e.preventDefault(); }
+  else if (k === "c") { decide(i, "fix", true); e.preventDefault(); }
+  else if (k === "i") { decide(i, "unsure", true); e.preventDefault(); }
+  else if (k === "delete" || k === "backspace") { decide(i, null); e.preventDefault(); }
+});
+
+function exportDecisions() {
+  const head = ["onglet", "libelle", "proposition", "decision", "correction_commentaire", "relecteur", "date", "ligne_source", "cle_relecture"];
+  const rows = ITEMS.filter(it => state.decisions[id(it)]?.d).map(it => {
+    const d = state.decisions[id(it)];
+    return [TABS[it.t], it.l, it.p, DECISION_FR[d.d], d.c || "", d.by || "", d.at || "", String(it.row), id(it)];
+  });
+  const url = URL.createObjectURL(writeWorkbook(head, rows));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `revue-decisions-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`${rows.length} décisions exportées.`);
+}
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const sep = (text.split(/\r?\n/)[0].match(/;/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell.replace(/\r$/, "")); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+$("#file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const result = /\.xlsx$/i.test(f.name) ? await readWorkbook(await f.arrayBuffer()) : null;
+    const rows = result?.data ?? parseCsv(await f.text());
+    const head = result?.headers ?? rows.shift() ?? [];
+    const col = name => head.indexOf(name);
+    if (["onglet", "libelle", "proposition", "decision"].some(name => col(name) < 0)) {
+      throw new Error("Choisissez un fichier de décisions exporté depuis la revue.");
+    }
+    const back = { Accepter: "ok", Corriger: "fix", Incertain: "unsure" };
+    const tabOf = Object.fromEntries(Object.entries(TABS).map(([k, v]) => [v, k]));
+    let imported = 0, skipped = 0;
+    for (const row of rows) {
+      const tab = tabOf[row[col("onglet")]], d = back[row[col("decision")]];
+      if (!tab || !d) continue;
+      const same = ITEMS.filter(it => it.t === tab && it.l === row[col("libelle")] && it.p === row[col("proposition")]);
+      const key = row[col("cle_relecture")];
+      const item = key ? same.find(it => id(it) === key) : same.length === 1 ? same[0] : undefined;
+      if (!item || (d === "ok" && !item.p)) { skipped++; continue; }
+      state.decisions[id(item)] = { d, c: row[col("correction_commentaire")] || "", p: item.p, by: row[col("relecteur")] || "", at: row[col("date")] || "" };
+      imported++;
+    }
+    save(); render(0);
+    toast(`${imported} décisions importées${skipped ? `, ${skipped} à revoir` : ""}.`);
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    e.target.value = "";
+  }
+});
+
+async function openCatalogue(book, tab, labelColumn, amrColumn, filename) {
+  const rows = book.data.map((row, index) => {
+    const proposed = row[amrColumn].trim();
+    return { t: tab, l: row[labelColumn], p: ["NA", "UNKNOWN"].includes(proposed) ? "" : proposed, row: book.rowNumbers?.[index] ?? index + 2 };
+  }).filter(it => it.l.trim());
+  if (!rows.length) throw new Error("Aucune étiquette dans la colonne choisie.");
+  const occurrence = new Map();
+  for (const item of rows) {
+    const pair = JSON.stringify([item.l, item.p]);
+    const number = (occurrence.get(pair) || 0) + 1;
+    occurrence.set(pair, number);
+    item.key = JSON.stringify([tab, item.l, item.p, number]);
+    item.n = item.p ? "" : "Aucune correspondance proposée par AMR.";
+    item.a = item.p;
+    item.bulk = Boolean(item.p) && item.l.trim().toLowerCase() === item.p.toLowerCase();
+  }
+
+  const identity = JSON.stringify([filename, book.name, tab, labelColumn, amrColumn, rows.map(id)]);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(identity));
+  const key = KEY + "-" + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  save();
+  for (const it of ITEMS.filter(it => it.t === tab)) delete state.decisions[id(it)];
+  ITEMS = ITEMS.filter(it => it.t !== tab).concat(rows);
+  catalogueKeys.set(tab, key);
+  try { Object.assign(state.decisions, JSON.parse(localStorage.getItem(key)) || {}); } catch (e) {}
+  view = { tab, filter: "todo", q: "" };
+  sticky.clear();
+  $("#search").value = "";
+  $("#choose-columns").hidden = true;
+  $("#catalogue-status").textContent = `${filename} · ${book.name} · ${rows.length} libellés`;
+  saveView(); render(0);
+}
+
+function updateColumnChoice() {
+  const label = $("#catalogue-label").value, proposal = $("#catalogue-amr").value;
+  $("#load-catalogue").disabled = !label || !proposal || label === proposal;
+}
+$("#catalogue-open").addEventListener("click", () => $("#catalogue-file").click());
+$("#catalogue-file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("#choose-columns").hidden = true;
+  try {
+    const book = await readWorkbook(await f.arrayBuffer());
+    pendingCatalogue = { book, filename: f.name };
+    for (const select of [$("#catalogue-label"), $("#catalogue-amr")]) {
+      select.replaceChildren(new Option("Choisir une colonne", ""));
+      book.headers.forEach((name, index) => select.add(new Option(`${index + 1}. ${name || "Sans nom"}`, String(index))));
+    }
+    if (book.headers.length === 2) { $("#catalogue-label").value = "0"; $("#catalogue-amr").value = "1"; }
+    $("#catalogue-type").value = view.tab;
+    $("#catalogue-status").textContent = `${f.name} · ${book.name}`;
+    $("#choose-columns").hidden = false;
+    updateColumnChoice();
+  } catch (error) {
+    toast(error instanceof RangeError ? "Le classeur Excel ne peut pas être lu." : error.message);
+  } finally {
+    e.target.value = "";
+  }
+});
+$("#catalogue-label").addEventListener("change", updateColumnChoice);
+$("#catalogue-amr").addEventListener("change", updateColumnChoice);
+$("#load-catalogue").addEventListener("click", async () => {
+  const { book, filename } = pendingCatalogue;
+  const button = $("#load-catalogue"); button.disabled = true;
+  try {
+    await openCatalogue(book, $("#catalogue-type").value, +$("#catalogue-label").value, +$("#catalogue-amr").value, filename);
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    updateColumnChoice();
+  }
+});
+$("#example").addEventListener("click", async () => {
+  const headers = ["Libellé d’origine", "Proposition AMR"];
+  await openCatalogue({ name: "Antibiotiques", headers, data: [["AMOX.", "AMX"]] }, "ab", 0, 1, "Exemple fictif");
+  await openCatalogue({ name: "Micro-organismes", headers, data: [["E. coli", "B_ESCHR_COLI"], ["Sans correspondance", ""]] }, "mo", 0, 1, "Exemple fictif");
+});
+
+$("#reviewer").value = state.reviewer;
+$("#search").value = view.q;
+render(0);
+</script>
+</body>
+</html>
