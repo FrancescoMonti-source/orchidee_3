@@ -35,6 +35,8 @@ Status: **settled**. Five decisions, five witnesses, zero unproven.
 The establishment structure is provided as an annual versioned table
 `unit_mapping`, keyed strictly by **`SEJUF`**, carrying `CODE_TA`, `CODE_DE`,
 and `de_domain_ref`.
+For geographic site indicators, the same table provides the FINESS geographic
+code (`finess_geo`) for each UF, as defined in [chapter 02](02-etablissements.md#3-geographic-site-attribution).
 
 **Sample hospitalisation unit attribution** is derived dynamically from patient
 hospitalisation movement intervals at sampling time (`DATENT <= sample_datetime <

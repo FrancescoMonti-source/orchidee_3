@@ -115,8 +115,10 @@ in routine practice. A positive phenotype with no corresponding antibiotic test 
 is documented in the pre-flight audit (`00-audit-qualite.md`); the reported
 phenotype is retained.
 
-During deduplication, comparison operates on the antibiotic panel. Within a deduplicated
-patient-sample cluster, positive phenotype status is propagated (`any(positive) -> TRUE`).
+Deduplication compares the antibiotic panel and both phenotype flags. Two
+isolates that differ in either flag belong to separate duplicate groups,
+even when their antibiotic results are compatible. See
+[chapter 07](07-dedoublonnage.md#what-orchidee-does).
 
 ### 5. Interpretation standard documentation
 The common audit records the site's declared interpretation standard and any
@@ -167,10 +169,12 @@ In v2, BLSE and carbapenemase were treated as pseudo-molecules in the antibiotyp
 At Rouen in 2024, treating phenotypes as molecules changed only 10 isolates across all
 Enterobacterales (+4 *E. coli*, +3 *K. pneumoniae*). SPARES compares BLSE and
 carbapenemase in deduplication and reads a blank phenotype cell as absent, unlike
-a blank antibiotic cell, which is missing data (SPARES p. 11). ORCHIDEE therefore
-treats phenotypes as isolate attributes, not as molecules, which avoids
-artificial discrepancies driven by delayed confirmatory testing. The pre-flight audit documents positive phenotype flags alongside corresponding
-antibiotic results without changing the reported phenotype (`00-audit-qualite.md`).
+a blank antibiotic cell, which is missing data (SPARES p. 11). ORCHIDEE compares
+phenotypes as isolate attributes. [ADR-0005](../adr/0005-phenotype-indicators-use-spares-note-xa.md#known-weakness)
+explains how a blank flag can separate two isolates when the relevant screening
+molecule was untested. The pre-flight audit documents positive phenotype flags
+alongside corresponding antibiotic results and preserves the reported phenotype
+(`00-audit-qualite.md`).
 
 ### 06.6 note — interpretation standard versions
 Historical Rouen 2024 rows carry `CASFM == "2022"`. The common audit records
