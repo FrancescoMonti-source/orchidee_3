@@ -124,6 +124,15 @@ test row. Restricting the denominator to explicit tests distorts *E. coli* BLSE 
 In contrast, standard antibiogram molecules such as vancomycin in *E. faecium* (ERV) are evaluated strictly
 over isolates tested for that molecule ($n / N_{\text{tested}}$).
 
+ORCHIDEE defines one incidence density indicator for carbapenemase-producing
+Enterobacterales. Its taxonomic scope is the whole order Enterobacterales, based
+on the mapped organism identity. Select this order across all diagnostic sample
+types before deduplication. Apply Chapter 07 and count retained isolates with a
+positive carbapenemase flag per 1,000 matching hospitalisation days.
+
+The indicator catalog records the taxonomic scope of each indicator. A future
+indicator with a narrower scope receives its own definition and identifier.
+
 ### 5. Exposure Denominator Matching (Inherited Invariant)
 
 Incidence density divides strictly by the **exposure derived from movement intervals** for the

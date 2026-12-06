@@ -84,6 +84,14 @@ Measured on the perimeter: filtering then deduplicating keeps 2 445 *E. coli*
 isolates, deduplicating then filtering keeps 2 350, and 79 patients vanish
 entirely. `docs/worked-examples/perimeter-ordering.md`.
 
+### Deduplication implementation
+
+Use ORCHIDEE's own deduplication code. In tests against AMR 3.1.0, `first_isolate()`
+applied `testcodes_exclude` after selecting the first isolate and could lose a
+later diagnostic isolate. In separate tests, its default grouped isolates with
+an `S`/`R` discrepancy and kept an older isolate over a compatible later isolate
+with more molecules tested. See [comparison tests A11–A12](https://github.com/FrancescoMonti-source/orchidee_3/blob/87e3768bbeeb8b2be4946dd29fb4625bef4d8290/docs/amr-v3-design.md#L760-L778).
+
 ### Deduplication audit output
 
 Each analysis saves a **deduplication mapping** alongside its retained isolates
@@ -253,6 +261,14 @@ At Rouen, in the 13 ambiguous groups of 2022-2024, the minimal grouping has a
 single answer and it is the one this rule gives.
 
 ## Open
+
+### Results interpreted in different clinical contexts
+
+Revisit this comparison with the new Rouen `bactibs` export. Check whether
+`PENI G MENINGITE` and `PENI G AUTRES CONTEXTES` can carry two interpretations of
+the same measurement, whether that measurement is exported, and which
+interpretation standard and version the laboratory applied. The comparison rule
+for results interpreted in different clinical contexts remains open.
 
 ### Withdrawn: "the two source documents do not specify the same rule"
 
