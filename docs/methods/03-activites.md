@@ -26,6 +26,10 @@ Status: **settled**. Six decisions, four witnesses, two unproven.
 > unités de soins intensifs et unités de surveillance continue spécialisées sont
 > affectées à la discipline correspondante, en médecine, chirurgie ou pédiatrie.
 
+SPARES excludes day hospital, ambulatory surgery and dialysis activity from its
+national analyses (SPARES p. 10, §5). The same section describes importing these
+activities into ConsoRes for local use (SPARES p. 10, §5).
+
 In ConsoRes the perimeter is expressed through the `TA` and `DE` code tables:
 `CODE_TA ∈ {03, 20}` — hospitalisation complète and hospitalisation de semaine —
 intersected with the eligible discipline domains.
@@ -87,6 +91,10 @@ deduplication and recorded in `perimeter_version`):
    hospitalisation within 24 hours enter both `spares_ed24h` and
    `emergency_ta10`, the two perimeters are not disjoint and must never be
    summed together.
+
+The three ORCHIDEE perimeters exclude day hospital, ambulatory surgery and
+outpatient dialysis activity. Eligibility for the inpatient perimeters follows
+the unit's `TA` and `DE` codes and the movement rules above.
 
 Record the period, completed local diagnostic and antibiogram selection,
 analysis-specific specimen scope and deduplication inputs separately in the
@@ -168,9 +176,5 @@ external venues are excluded by construction.
 
 ## Open
 
-- **Locally-followed sectors.** SPARES allows dialysis and ambulatory surgery to
-  be collected with their own denominators (séances, séjours; SPARES p. 10). Under 04.4 these
-  cannot be aggregated with patient-day indicators. Whether ORCHIDEE produces
-  them at all is undecided.
 - **EHPAD attached to the establishment.** Still SPF's open question. See
   `02-etablissements.md`.

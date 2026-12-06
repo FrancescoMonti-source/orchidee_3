@@ -624,9 +624,12 @@ do not determine the new profiles' populations or denominators.
 
 ## Open
 
-- **Action following a quality finding.** In a separate discussion, specify and trace what happens
-  after each check finds a problem, including when the outcome is report-only. Keep each action with
-  its owning check or tripwire entry; this note is the follow-up marker, not a parallel action register.
+Work on this chapter resumes after the first audit run using an export from
+Rouen's finalized bacteriology ETL (`bactibs`).
+
+- **Action following a quality finding.** The audit is report-only for now.
+  After the first results, review follow-up actions and tripwires. Record each
+  agreed action with the check or tripwire that triggers it.
 
 - **Common input fields.** Bind the reviewed concepts to the portable fields and
   available metadata without changing their populations, counting units or
