@@ -1,7 +1,7 @@
 # 06 - Bacterial resistance data
 
 Status: **reviewed audit reporting retained; shared input boundary clarified**.
-Mapping dictionary entries remain open. This recovery implements no executable
+Mapping register entries remain open. This recovery implements no executable
 audit or automatic response and remeasures no historical witnesses.
 
 ## What SPARES says
@@ -138,13 +138,22 @@ the inventory.
 per distinct source label. The R package AMR, pinned at version 3.1.0, gives
 the first suggestion (`as.mo()` for organisms, `as.ab()` for antibiotics). The
 previous ORCHIDEE dictionaries (the local `organism-mapping.csv` and
-`ref/rouen/atb_regex_map.csv`) are kept for comparison only. AMR helps the
-mapping; it is not part of the ORCHIDEE pipeline. An AMR suggestion is never
+`ref/rouen/atb_regex_map.csv`) are kept for comparison only;
+`organism-mapping.csv` is kept on the site, not in this repository. AMR is run
+offline to prefill the suggestions; at run time the site adapter applies only
+the validated register, and neither the adapter run nor the core calls AMR.
+Existing witnesses built on v2 bundles (and
+`docs/worked-examples/screening_exclusion_witness.R`, which reads
+`atb_regex_map.csv`) still rest on the v2 mappings until they are rerun. An
+AMR suggestion is never
 an approval: the mapping status of a line only says whether AMR returned a
 suggestion.
 
-**Review procedure.** Each line goes through three passes, and each pass keeps
-its own column:
+**Review procedure.** Before any suggestion, each line is routed by kind:
+organism, antibiotic or test result, or comment and technical field. Comment
+and technical fields keep a register line marked as not an antibiotic result;
+they are never passed to `as.ab()` and get no molecule. Every other line goes
+through three passes, and each pass keeps its own column:
 
 1. AMR returns its suggestion, with the AMR version.
 2. An assistant pass (Claude) proposes a best-guess identity on **every** line,
@@ -153,24 +162,27 @@ its own column:
    dictionaries.
 3. A microbiologist validates every line: accept, correct, or uncertain.
 
-Only a validated line gives an identity. A label without one stays unassigned.
+Only an accepted or corrected line gives an identity. A line marked uncertain,
+or not yet reviewed, gives none: its results stay unassigned.
 
 **Label rules.**
 
-- Every distinct label is mapped. There is no frequency cut-off: a rare label
-  gets a line like a frequent one.
+- Every distinct label gets a register line. There is no frequency cut-off:
+  a rare label gets a line like a frequent one.
 - Seven comment or technical fields stay out of molecule matching: `Technique
   ATB`, `Commentaire C3G`, `COMMENTAIRE SAMR`, `COMMENTAIRE BLSE`,
-  `COMMENTAIRE CARBA`, `COMMENTAIRE ERG` and `CEFINASE`. They are never passed
-  to `as.ab()`, which would give each of them a drug code. They are handled
-  separately, for example as phenotype signals (section 4).
+  `COMMENTAIRE CARBA`, `COMMENTAIRE ERG` and `CEFINASE`. Passed to `as.ab()`,
+  each would get a drug code. They are handled separately, for example as
+  phenotype signals (section 4).
 - `CLOXA 250` and `CLOXA 500` are cloxacillin (AMR code `CLO`), not oxacillin.
-  Cloxacillin is **not** a fallback marker for SARM: only a true oxacilline
-  result counts when cefoxitine is missing (chapter 08, decision 08.3). A
-  check on the Rouen raw file (2022–2024) found no `CLOXA` result on
-  *S. aureus*, so the SARM witness is unchanged.
-- `GENTAMICINE FORTE` is a separate high-level gentamicin test (AMR code `GEH`
-  as the candidate), kept apart from gentamicin.
+  Cloxacillin is **not** a fallback marker for SARM. This chapter sets the
+  rule: the oxacilline fallback of decision 08.3 (chapter 08) reads only a
+  result whose source label is oxacilline, never a cloxacillin result. A check
+  on the Rouen raw file found no `CLOXA` result on *S. aureus*, so the SARM
+  witness is unchanged (`docs/findings.md`, entry of 2026-11-12).
+- `GENTAMICINE FORTE` (and its variant `GENTAMICINE FORTE.`) is a separate
+  high-level gentamicin test, kept apart from gentamicin. AMR code `GEH` is the
+  candidate, pending the microbiologist's confirmation.
 
 A source species list (SPARES Annexe 5, pp. 28–30) does not itself decide the
 ORCHIDEE mappings.
@@ -226,14 +238,16 @@ inspection remains local.
   `bact_norm`), without a separate target-species filter.
 - **Context words**: labels such as `PENI G MENINGITE`, `AUGMENTIN CYSTITE` or
   `CEFOTAXIME AUTRES CONTEXTES` carry a context word. Open: whether the context
-  is a qualifier kept beside the molecule (the prototype's draft) or gives a
+  is a qualifier kept beside the molecule (the prototype's draft, tag
+  `archive/amr-r-prototype`) or gives a
   separate identity (the previous dictionary's choice for `AUGMENTIN CYSTITE`),
   and which context an indicator reads when one isolate holds both.
 - **_Enterobacter cloacae_ complex**: AMR narrows the label `Enterobacter
   complexe cloacae` to the subspecies *E. cloacae cloacae*, with an uncertain
-  flag. Open: whether the register keeps the complex as one identity, and which
-  species belong to it. SPF lists six species for the complex (p. 2); the
-  CA-SFM 2025 list is longer (V1.1, p. 34, note 3).
+  flag. Open: whether the register keeps the complex as one identity, which
+  species belong to it, and who owns that membership. SPF lists six species
+  for the complex (p. 2); the CA-SFM 2025 list differs (V1.1, p. 34, note 3).
+  A provisional choice follows the SPF list.
 
 Local diagnostic selection and the supplied antibiogram population are settled
 assumptions. They are not open questions about common classification, source

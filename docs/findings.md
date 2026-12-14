@@ -466,3 +466,31 @@ dictionary and activates no automatic response.
 3. **Real calendar time and three named perimeters.** Surveillance selects samples by real collection date (`DATEPRELEV`) and movement intervals by period overlap (`DATENT < T_end` and `DATSORT > T_start` with `DATENT < DATSORT`), clipping intervals to $[s, e) = [\max(\text{DATENT}, T_{\text{start}}), \min(\text{DATSORT}, T_{\text{end}}))$ with $s < e$ rather than grouping by PMSI discharge year. To preserve both comparability with the SPARES perimeter (SPARES pp. 9-10) and complete Emergency Department (`TA 10`) surveillance before deduplication (`ADR-0004`), ORCHIDEE defines three named perimeters: `spares_strict` (`TA 03/20` active intervals only), `spares_ed24h` (`TA 03/20` plus `TA 10` samples outside an active inpatient interval — identified via `microbiology_SEJUF ∈ TA 10` or a `TA 10` movement — followed within 24 hours by an eligible `TA 03/20` admission, attributed to the earliest receiving unit `min(DATENT)` under `ADR-0009`), and `emergency_ta10` (standalone `TA 10` perimeter publishing `%R` and isolate counts only). Because admitted `TA 10` samples enter both `spares_ed24h` and `emergency_ta10`, the two perimeters are never summed together.
 
 → `AGENTS.md`, `CONTEXT.md`, `docs/methods/03-activites.md`, `docs/methods/04-donnees-activite.md`, `docs/methods/05-structure.md`, `docs/methods/08-indicateurs.md`, `docs/adr/0009-emergency-pre-admission-samples-link-to-inpatient-stay.md`, `docs/worked-examples/unit-attribution.md`
+
+### 2026-11-12 (recorded 2026-12-14) — No `CLOXA` result on *S. aureus*: the SARM fallback never read cloxacillin
+
+The v2 antibiotic dictionary maps `CLOXA 250` and `CLOXA 500` to oxacilline
+(`ref/rouen/atb_regex_map.csv`, line 21), and the SARM witness reads the
+oxacilline column of a v2 bundle. A read-only aggregate count on the Rouen raw
+laboratory file (2022–2024, results `S`, `SFP`, `I`, `R` or `ZIT`, no
+perimeter selection, no deduplication) checked whether `CLOXA` labels fed that
+fallback.
+
+1. In *S. aureus*, every v2 oxacilline result comes from the source label
+   `OXACILLINE`, in each year. `CLOXA 250` and `CLOXA 500` have no
+   *S. aureus* row in any year, with or without the result filter.
+2. Across all species, `CLOXA 250` appears mainly on Enterobacterales and
+   `CLOXA 500` on *P. aeruginosa*, which suggests a cloxacillin inhibition
+   test for AmpC rather than a staphylococcal marker. The data do not state
+   this.
+3. `CEFOXITINE` has no *S. aureus* row. `OXACILLINE` also appears on
+   coagulase-negative staphylococci and *S. pneumoniae*, so an oxacilline
+   result means SARM only when restricted to *S. aureus*.
+
+So reading `CLOXA` as cloxacillin, and refusing cloxacillin as a SARM
+fallback, changes no SARM count at this site. In v2, the `CLOXA` line did
+create oxacilline results on Gram-negative species, which no current
+indicator is known to use.
+
+→ `docs/methods/06-donnees-resistance.md` (section 6),
+`docs/adr/0010-amr-suggests-labels-reviewed-register-decides.md`
