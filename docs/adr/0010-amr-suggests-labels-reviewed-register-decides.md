@@ -62,7 +62,7 @@ section 6).
 - The register lives in the site adapter, like every mapping (ADR-0003). The
   handoff carries the validated identities; the core does not read the register
   or AMR.
-- Who owns species, complex and group membership (for example the
+- Who owns species, complex and group membership tables (for example the
   *Enterobacter cloacae* complex) is not decided here; it stays open in
   chapter 06.
 - The AMR version is pinned so that a suggestion can be reproduced. Changing

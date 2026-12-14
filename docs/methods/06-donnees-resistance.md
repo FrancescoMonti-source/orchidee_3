@@ -183,6 +183,17 @@ or not yet reviewed, gives none: its results stay unassigned.
 - `GENTAMICINE FORTE` (and its variant `GENTAMICINE FORTE.`) is a separate
   high-level gentamicin test, kept apart from gentamicin. AMR code `GEH` is the
   candidate, pending the microbiologist's confirmation.
+- The label `Enterobacter complexe cloacae` maps to the *Enterobacter
+  cloacae* complex, never to one species: AMR narrows it to the subspecies
+  *E. cloacae cloacae*, with an uncertain flag, and that suggestion is
+  corrected. The complex follows the CA-SFM 2025 list (V1.1, p. 34, note 3):
+  *E. asburiae*, *E. bugandensis*, *E. chuandaensis*, *E. cloacae*,
+  *E. hormaechei*, *E. kobei*, *E. ludwigii*, *E. roggenkampii* and
+  *E. sichuanensis*. It is newer than the SPF list (p. 2), which adds
+  *E. nimipressuralis*, now classified outside *Enterobacter*, and lacks four
+  recent species. CA-SFM calls its list the main species, so a species it
+  omits is reviewed line by line. The choice changes nothing for a laboratory
+  that reports only the complex, and is easy to revise.
 
 A source species list (SPARES Annexe 5, pp. 28–30) does not itself decide the
 ORCHIDEE mappings.
@@ -242,12 +253,9 @@ inspection remains local.
   `archive/amr-r-prototype`) or gives a
   separate identity (the previous dictionary's choice for `AUGMENTIN CYSTITE`),
   and which context an indicator reads when one isolate holds both.
-- **_Enterobacter cloacae_ complex**: AMR narrows the label `Enterobacter
-  complexe cloacae` to the subspecies *E. cloacae cloacae*, with an uncertain
-  flag. Open: whether the register keeps the complex as one identity, which
-  species belong to it, and who owns that membership. SPF lists six species
-  for the complex (p. 2); the CA-SFM 2025 list differs (V1.1, p. 34, note 3).
-  A provisional choice follows the SPF list.
+- **Owner of taxon group membership**: whether the membership table of a
+  complex or group (such as the *Enterobacter cloacae* complex of section 6)
+  belongs to the site adapter or to the core.
 
 Local diagnostic selection and the supplied antibiogram population are settled
 assumptions. They are not open questions about common classification, source
