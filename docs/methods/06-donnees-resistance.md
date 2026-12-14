@@ -164,7 +164,7 @@ service that not every site has:
 2. *Optional.* An assisted pass (an AI model or a second person) proposes a
    best-guess identity on **every** line, with a reason and a point to check.
    It never leaves a line blank, and it marks the lines where it disagrees
-   with AMR or with the previous dictionaries. Rouen ran this pass with Claude.
+   with AMR or with the previous dictionaries.
 3. A microbiologist validates every line: accept, correct, or uncertain.
 
 ORCHIDEE supplies the method and review tools; each site does its own
