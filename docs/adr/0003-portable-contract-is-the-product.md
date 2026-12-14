@@ -28,11 +28,9 @@ references.
   entity keys. The common audit uses those definitions rather than inferring
   row meanings. A missing definition is a contract gap to resolve in that
   specification.
-- The previous ORCHIDEE antibiotic and bacterial mappings are the foundation
-  for improvement, not a declaration that every existing entry is correct.
-  The common audit consumes prepared identities rather than interpreting
-  local labels; unresolved equivalences and species/complex groupings remain
-  mapping dictionary decisions. No dictionary changes are implemented here.
+- The common audit consumes prepared organism and antibiotic identities
+  rather than interpreting local labels. How the site adapter builds those
+  identities is decided in ADR-0010.
 - Hospital perimeter selection remains shared and follows the common audit.
   Local diagnostic and antibiogram selection does not authorise additional
   local perimeter exclusions. Analysis-specific specimen selection precedes

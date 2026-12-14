@@ -1,7 +1,7 @@
 # 06 - Bacterial resistance data
 
 Status: **reviewed audit reporting retained; shared input boundary clarified**.
-Mapping dictionary entries remain open. This recovery implements no executable
+Mapping register entries remain open. This recovery implements no executable
 audit or automatic response and remeasures no historical witnesses.
 
 ## What SPARES says
@@ -127,19 +127,85 @@ without a trigger threshold. Inspection of native tags such as `CASFM` remains
 local; the core does not read raw laboratory exports. Raw dictionary tags may
 lag behind clinical practice and do not justify audit exclusions.
 
-### 6. Bacterial taxonomy
-Local preparation starts from the **previous ORCHIDEE bacterial and antibiotic
-mappings and improves them**. This is the user's agreed foundation, not a
-declaration that all existing entries are correct. No dictionary changes are
-implemented by this revision.
+### 6. Organism and antibiotic mappings
+The site adapter translates local organism and antibiotic labels into
+identities before the handoff ([ADR-0010](../adr/0010-amr-suggests-labels-reviewed-register-decides.md)).
+The common audit consumes the prepared identities; it does not interpret
+local labels. Isolates without an assignable mapped taxon remain visible in
+the inventory.
 
-Local organism descriptions are translated on the site side; the common audit
-consumes prepared identities rather than interpreting those descriptions.
-Isolates without an assignable mapped taxon remain visible in the inventory.
-Exact antibiotic equivalences and species/complex groupings remain mapping
-dictionary decisions where not already settled. A source species list (SPARES
-Annexe 5, pp. 28–30)
-does not itself decide those ORCHIDEE mappings.
+**Mapping register.** The reference is a reviewed mapping register: one line
+per distinct source label. Every site maps to the AMR thesaurus at the pinned
+version: AMR microorganism codes for organisms, AMR drug codes for
+antibiotics. Shared taxon groups are ORCHIDEE lists of AMR codes, the same for
+every site. The R package AMR, pinned at version 3.1.0, gives
+the first suggestion (`as.mo()` for organisms, `as.ab()` for antibiotics). The
+previous ORCHIDEE dictionaries (the local `organism-mapping.csv` and
+`ref/rouen/atb_regex_map.csv`) are kept for comparison only;
+`organism-mapping.csv` is kept on the site, not in this repository. AMR is run
+offline to prefill the suggestions; at run time the site adapter applies only
+the validated register, and neither the adapter run nor the core calls AMR.
+Existing witnesses built on v2 bundles (and
+`docs/worked-examples/screening_exclusion_witness.R`, which reads
+`atb_regex_map.csv`) still rest on the v2 mappings until they are rerun. An
+AMR suggestion is never
+an approval: the mapping status of a line only says whether AMR returned a
+suggestion.
+
+**Review procedure.** Before any suggestion, each line is routed by kind:
+organism, antibiotic or test result, or comment and technical field. Comment
+and technical fields keep a register line marked as not an antibiotic result;
+they are never passed to `as.ab()` and get no molecule. Every other line goes
+through the passes below, and each pass keeps its own column. Passes 1 and 3
+are required; pass 2 is optional, because it needs a local model or a paid
+service that not every site has:
+
+1. AMR returns its suggestion, with the AMR version.
+2. *Optional.* An assisted pass (an AI model or a second person) proposes a
+   best-guess identity on **every** line, with a reason and a point to check.
+   It never leaves a line blank, and it marks the lines where it disagrees
+   with AMR or with the previous dictionaries.
+3. A microbiologist validates every line: accept, correct, or uncertain.
+
+ORCHIDEE supplies the method and review tools; each site does its own
+review. Once validated, Rouen's register can serve another site as an extra
+comparison, never as its approval.
+
+Only an accepted or corrected line gives an identity. A line marked uncertain,
+or not yet reviewed, gives none: its results stay unassigned.
+
+**Label rules.**
+
+- Every distinct label gets a register line. There is no frequency cut-off:
+  a rare label gets a line like a frequent one.
+- Seven comment or technical fields stay out of molecule matching: `Technique
+  ATB`, `Commentaire C3G`, `COMMENTAIRE SAMR`, `COMMENTAIRE BLSE`,
+  `COMMENTAIRE CARBA`, `COMMENTAIRE ERG` and `CEFINASE`. Passed to `as.ab()`,
+  each would get a drug code. They are handled separately, for example as
+  phenotype signals (section 4).
+- `CLOXA 250` and `CLOXA 500` are cloxacillin (AMR code `CLO`), not oxacillin.
+  Cloxacillin is **not** a fallback marker for SARM. This chapter sets the
+  rule: the oxacilline fallback of decision 08.3 (chapter 08) reads only a
+  result whose source label is oxacilline, never a cloxacillin result. A check
+  on the Rouen raw file found no `CLOXA` result on *S. aureus*, so the SARM
+  witness is unchanged (`docs/findings.md`, entry of 2026-11-12).
+- `GENTAMICINE FORTE` (and its variant `GENTAMICINE FORTE.`) is a separate
+  high-level gentamicin test, kept apart from gentamicin. AMR code `GEH` is the
+  candidate, pending the microbiologist's confirmation.
+- The label `Enterobacter complexe cloacae` maps to the *Enterobacter
+  cloacae* complex, never to one species: AMR narrows it to the subspecies
+  *E. cloacae cloacae*, with an uncertain flag, and that suggestion is
+  corrected. The complex follows the CA-SFM 2025 list (V1.1, p. 34, note 3):
+  *E. asburiae*, *E. bugandensis*, *E. chuandaensis*, *E. cloacae*,
+  *E. hormaechei*, *E. kobei*, *E. ludwigii*, *E. roggenkampii* and
+  *E. sichuanensis*. It is newer than the SPF list (p. 2), which adds
+  *E. nimipressuralis*, now classified outside *Enterobacter*, and lacks four
+  recent species. CA-SFM calls its list the main species, so a species it
+  omits is reviewed line by line. The choice changes nothing for a laboratory
+  that reports only the complex, and is easy to revise.
+
+A source species list (SPARES Annexe 5, pp. 28–30) does not itself decide the
+ORCHIDEE mappings.
 
 ---
 
@@ -154,9 +220,9 @@ does not itself decide those ORCHIDEE mappings.
 | 06.5 | Resistance phenotypes | binary isolate attribute; absent phenotype signal = `FALSE` (SPARES Note Xa) | require explicit negative test or treat absence as `NA` | Rouen 2024: 99.55 % of C3G-susceptible *E. coli* have no BLSE row (8 636 / 8 675); treating absent as `NA` discards 90 % of wild-type isolates. `docs/worked-examples/phenotypes-and-screening.md` |
 | 06.6 | Interpretation standard documentation | Record the site declaration and supplied version metadata by year; native tag inspection remains local; no audit threshold | Per-row rejection on raw version tags | Historical Rouen 2022 rows carried `CASFM = "2019"` despite clinical 2020 compliance |
 | 06.7 | Diagnostic selection | local adapter classifies and applies diagnostic scope before the handoff; common audit accepts the prepared population | common raw-label heuristics or reclassification | Historical: `"recherche"` matches 80 700 rows across 118 tests in 2024, catching 6 231 gonococcal swabs, 18 969 *C. diff* tests, 2 519 malaria smears. `docs/worked-examples/phenotypes-and-screening.md` |
-| 06.8 | Bacterial and antibiotic mappings | improve the previous ORCHIDEE mappings locally; common audit consumes prepared identities and inventories unassigned taxa | reinterpret local labels in the core or assume every previous entry correct | Existing mapping work is reused; no new measurement or dictionary validation is claimed. |
+| 06.8 | Organism and antibiotic mappings | AMR 3.1.0 gives the first suggestion; a reviewed mapping register, validated line by line by a microbiologist, is the reference; previous ORCHIDEE dictionaries for comparison only; common audit consumes prepared identities and inventories unassigned taxa (ADR-0010) | use the AMR suggestion or the previous dictionaries as the mapping; reinterpret local labels in the core | AMR 3.1.0 misreads `TEICOPLANINE` (avoparcin), `PENICILLINE G` (clometocillin) and `CLAVENTIN` (amoxicillin/clavulanic acid). No measured comparison yet. |
 
-The boundary and mapping foundation are agreed design decisions. Historical
+The boundary and the mapping procedure are agreed design decisions. Historical
 figures above do not validate the revised common audit or settle the remaining
 mapping choices.
 
@@ -185,11 +251,24 @@ inspection remains local.
 
 ## Open
 
-- **Mapping dictionary entries**: ongoing curation of individual antibiotic and
-  bacterial entries in the site mappings, using the previous ORCHIDEE mappings
-  as the foundation. In [Suite 6](00-audit-qualite.md#6-descriptive-profiles-of-the-supplied-data),
+- **Mapping register entries**: the review of individual organism and
+  antibiotic lines, following the procedure of section 6. In
+  [Suite 6](00-audit-qualite.md#6-descriptive-profiles-of-the-supplied-data),
   profiles count directly on the supplied mapped identities (`atb_norm` and
   `bact_norm`), without a separate target-species filter.
+- **Context words**: labels such as `PENI G MENINGITE`, `AUGMENTIN CYSTITE` or
+  `CEFOTAXIME AUTRES CONTEXTES` carry a context word. Open: whether the context
+  is a qualifier kept beside the molecule (the prototype's draft, tag
+  `archive/amr-r-prototype`) or gives a
+  separate identity (the previous dictionary's choice for `AUGMENTIN CYSTITE`),
+  and which context an indicator reads when one isolate holds both.
+  Working proposal, pending the microbiologist and a data check: the register
+  line keeps the AMR drug code and a separate context column (`meningitis`,
+  `cystitis`, `other contexts`), never a separate molecule. An indicator reads
+  the result without a context word or marked `AUTRES CONTEXTES`; a
+  context-specific result alone counts as not tested for that indicator. The
+  data check counts the isolates that hold only a context-specific result, or
+  two contexts of one molecule with different results.
 
 Local diagnostic selection and the supplied antibiogram population are settled
 assumptions. They are not open questions about common classification, source

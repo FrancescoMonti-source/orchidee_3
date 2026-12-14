@@ -20,6 +20,13 @@ category or concept, such as a specimen category, bacterial taxon or antibiotic
 identity. It classifies recorded information; it does not by itself define
 eligibility for a surveillance analysis.
 
+**Mapping register** (*registre de correspondances*):
+The site's list of semantic mappings for organism and antibiotic labels, one
+line per distinct source label. Each line keeps the AMR suggestion, an
+optional assisted proposal and the microbiologist's decision in separate
+columns; only a
+validated line gives an identity (ADR-0010). It is not the decision register.
+
 **Common input audit** (*audit des données standardisées en entrée*):
 Examination of the site handoff at the point where sites converge on a shared
 representation, after local cleaning, mappings, diagnostic selection and
