@@ -54,7 +54,7 @@ A cloud session has no hospital data: it cannot run the witnesses, and must neve
 ## Essential References
 
 - **Domain Model & Glossary**: [`CONTEXT.md`](CONTEXT.md)
-- **Architecture Decisions**: [`docs/adr/`](docs/adr/) (`ADR-0001` through `ADR-0009`)
+- **Architecture Decisions**: [`docs/adr/`](docs/adr/) (`ADR-0001` through `ADR-0010`)
 - **Methodology Chapters**: [`docs/methods/`](docs/methods/) (Sections 00 through 09, status table in its `README.md`)
 - **Tripwire Register**: [`docs/methods/tripwire-register.md`](docs/methods/tripwire-register.md) (exposure, deduplication, indicator and delivery checks)
 - **Findings Log**: [`docs/findings.md`](docs/findings.md) (append-only discovery record)

@@ -17,7 +17,7 @@ If a concept or decision is missing, do not invent ad-hoc vocabulary: propose a 
 ├── data/                                      ← local hospital inputs, ignored by Git, never committed
 ├── outputs/                                   ← local run bundles and measurements, ignored by Git
 ├── docs/
-│   ├── adr/                                   ← Architecture Decision Records (0001–0009)
+│   ├── adr/                                   ← Architecture Decision Records (0001–0010)
 │   ├── agents/                                ← agent conventions (this file, issue tracker, labels)
 │   ├── evidence/                              ← external facts preserved under version control
 │   ├── findings.md                            ← chronological findings ledger
