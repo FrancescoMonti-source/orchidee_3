@@ -8,6 +8,10 @@ antibiotics). The reference is a
 microbiologist validates the identity of every line. An AMR suggestion is never
 an approval.
 
+Every site maps to the same target vocabulary: the AMR thesaurus at the pinned
+version. An organism identity is an AMR microorganism code, an antibiotic
+identity an AMR drug code. The handoff carries these codes as plain values.
+
 The previous ORCHIDEE dictionaries, the local `organism-mapping.csv` (kept on
 the site, not in this repository) and `ref/rouen/atb_regex_map.csv`, are kept for comparison only. They are not the
 foundation of the mapping.
@@ -17,6 +21,12 @@ register. At run time the site adapter applies only the validated register;
 neither the adapter run nor the core calls AMR.
 
 ## Why
+
+One shared target vocabulary means every site's handoff uses the same codes
+without a separate ORCHIDEE dictionary to maintain. The AMR thesaurus already
+covers the organism names of the SPARES thesaurus (Annexe 5, pp. 28–30) and the antibiotics of the
+national indicators. Its errors are in the synonyms that `as.ab()` reads, not
+in the codes themselves.
 
 AMR recognises organism names well, and its suggestions save most of the work
 of a hand-written dictionary. The local `organism-mapping.csv` is obsolete.
@@ -62,9 +72,11 @@ section 6).
 - The register lives in the site adapter, like every mapping (ADR-0003). The
   handoff carries the validated identities; the core does not read the register
   or AMR.
-- Who owns species, complex and group membership tables (for example the
-  *Enterobacter cloacae* complex) is not decided here; it stays open in
-  chapter 06.
+- Shared taxon groups (for example the *Enterobacter cloacae* complex) are
+  defined once for every site, as lists of AMR codes. ORCHIDEE owns these
+  lists; AMR's own group tables are a starting point, not the definition.
+  AMR's *E. cloacae* complex has six species, which is not the list chosen in
+  chapter 06, section 6.
 - The AMR version is pinned so that a suggestion can be reproduced. Changing
   the version means rerunning the suggestions and reviewing the lines that
   change.

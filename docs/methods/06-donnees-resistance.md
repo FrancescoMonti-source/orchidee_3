@@ -135,7 +135,10 @@ local labels. Isolates without an assignable mapped taxon remain visible in
 the inventory.
 
 **Mapping register.** The reference is a reviewed mapping register: one line
-per distinct source label. The R package AMR, pinned at version 3.1.0, gives
+per distinct source label. Every site maps to the AMR thesaurus at the pinned
+version: AMR microorganism codes for organisms, AMR drug codes for
+antibiotics. Shared taxon groups are ORCHIDEE lists of AMR codes, the same for
+every site. The R package AMR, pinned at version 3.1.0, gives
 the first suggestion (`as.mo()` for organisms, `as.ab()` for antibiotics). The
 previous ORCHIDEE dictionaries (the local `organism-mapping.csv` and
 `ref/rouen/atb_regex_map.csv`) are kept for comparison only;
@@ -253,9 +256,6 @@ inspection remains local.
   `archive/amr-r-prototype`) or gives a
   separate identity (the previous dictionary's choice for `AUGMENTIN CYSTITE`),
   and which context an indicator reads when one isolate holds both.
-- **Owner of taxon group membership**: whether the membership table of a
-  complex or group (such as the *Enterobacter cloacae* complex of section 6)
-  belongs to the site adapter or to the core.
 
 Local diagnostic selection and the supplied antibiogram population are settled
 assumptions. They are not open questions about common classification, source
