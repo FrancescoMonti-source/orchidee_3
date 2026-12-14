@@ -256,6 +256,13 @@ inspection remains local.
   `archive/amr-r-prototype`) or gives a
   separate identity (the previous dictionary's choice for `AUGMENTIN CYSTITE`),
   and which context an indicator reads when one isolate holds both.
+  Working proposal, pending the microbiologist and a data check: the register
+  line keeps the AMR drug code and a separate context column (`meningitis`,
+  `cystitis`, `other contexts`), never a separate molecule. An indicator reads
+  the result without a context word or marked `AUTRES CONTEXTES`; a
+  context-specific result alone counts as not tested for that indicator. The
+  data check counts the isolates that hold only a context-specific result, or
+  two contexts of one molecule with different results.
 
 Local diagnostic selection and the supplied antibiogram population are settled
 assumptions. They are not open questions about common classification, source
