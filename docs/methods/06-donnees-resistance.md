@@ -156,14 +156,20 @@ suggestion.
 organism, antibiotic or test result, or comment and technical field. Comment
 and technical fields keep a register line marked as not an antibiotic result;
 they are never passed to `as.ab()` and get no molecule. Every other line goes
-through three passes, and each pass keeps its own column:
+through the passes below, and each pass keeps its own column. Passes 1 and 3
+are required; pass 2 is optional, because it needs a local model or a paid
+service that not every site has:
 
 1. AMR returns its suggestion, with the AMR version.
-2. An assistant pass (Claude) proposes a best-guess identity on **every** line,
-   with a reason and a point to check. It never leaves a line blank, and it
-   marks the lines where it disagrees with AMR or with the previous
-   dictionaries.
+2. *Optional.* An assisted pass (an AI model or a second person) proposes a
+   best-guess identity on **every** line, with a reason and a point to check.
+   It never leaves a line blank, and it marks the lines where it disagrees
+   with AMR or with the previous dictionaries. Rouen ran this pass with Claude.
 3. A microbiologist validates every line: accept, correct, or uncertain.
+
+ORCHIDEE supplies the method and review tools; each site does its own
+review. Once validated, Rouen's register can serve another site as an extra
+comparison, never as its approval.
 
 Only an accepted or corrected line gives an identity. A line marked uncertain,
 or not yet reviewed, gives none: its results stay unassigned.

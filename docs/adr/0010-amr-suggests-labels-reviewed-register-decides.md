@@ -59,9 +59,10 @@ section 6).
 - Every distinct organism and antibiotic label of the site gets a line in the
   register, with no frequency cut-off. Comment and technical fields get a line
   too, marked as not an antibiotic result, and are never passed to `as.ab()`.
-- Each line keeps three answers in separate columns: AMR's suggestion (with
-  the AMR version), a proposed identity with its reason, and the
-  microbiologist's decision. The review procedure is written in chapter 06,
+- Each line keeps its answers in separate columns: AMR's suggestion (with
+  the AMR version), an optional assisted proposal with its reason, and the
+  microbiologist's decision. The assisted pass is optional for a site; the
+  AMR pass and the microbiologist's validation are not. The review procedure is written in chapter 06,
   section 6.
 - The mapping status of a line only says whether AMR returned a suggestion. It
   is not a confidence score and not an approval.
