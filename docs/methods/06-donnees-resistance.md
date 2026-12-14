@@ -129,7 +129,7 @@ lag behind clinical practice and do not justify audit exclusions.
 
 ### 6. Organism and antibiotic mappings
 The site adapter translates local organism and antibiotic labels into
-identities before the handoff ([ADR-0010](../adr/0010-amr-suggests-labels-reviewed-register-decides.md)).
+identities before the handoff ([ADR-0003](../adr/0003-portable-contract-is-the-product.md#mappings-amr-suggests-a-reviewed-register-decides)).
 The common audit consumes the prepared identities; it does not interpret
 local labels. Isolates without an assignable mapped taxon remain visible in
 the inventory.
@@ -188,7 +188,7 @@ ORCHIDEE mappings.
 | 06.5 | Resistance phenotypes | binary isolate attribute; absent phenotype signal = `FALSE` (SPARES Note Xa) | require explicit negative test or treat absence as `NA` | Rouen 2024: 99.55 % of C3G-susceptible *E. coli* have no BLSE row (8 636 / 8 675); treating absent as `NA` discards 90 % of wild-type isolates. `docs/worked-examples/phenotypes-and-screening.md` |
 | 06.6 | Interpretation standard documentation | Record the site declaration and supplied version metadata by year; native tag inspection remains local; no audit threshold | Per-row rejection on raw version tags | Historical Rouen 2022 rows carried `CASFM = "2019"` despite clinical 2020 compliance |
 | 06.7 | Diagnostic selection | local adapter classifies and applies diagnostic scope before the handoff; common audit accepts the prepared population | common raw-label heuristics or reclassification | Historical: `"recherche"` matches 80 700 rows across 118 tests in 2024, catching 6 231 gonococcal swabs, 18 969 *C. diff* tests, 2 519 malaria smears. `docs/worked-examples/phenotypes-and-screening.md` |
-| 06.8 | Organism and antibiotic mappings | AMR 3.1.0 gives the first suggestion; a reviewed mapping register, validated line by line by a microbiologist, is the reference; previous ORCHIDEE dictionaries for comparison only; common audit consumes prepared identities and inventories unassigned taxa (ADR-0010) | use the AMR suggestion or the previous dictionaries as the mapping; reinterpret local labels in the core | AMR 3.1.0 misreads `TEICOPLANINE` (avoparcin), `PENICILLINE G` (clometocillin) and `CLAVENTIN` (amoxicillin/clavulanic acid). No measured comparison yet. |
+| 06.8 | Organism and antibiotic mappings | AMR 3.1.0 gives the first suggestion; a reviewed mapping register, validated line by line by a microbiologist, is the reference; previous ORCHIDEE dictionaries for comparison only; common audit consumes prepared identities and inventories unassigned taxa (ADR-0003) | use the AMR suggestion or the previous dictionaries as the mapping; reinterpret local labels in the core | AMR 3.1.0 misreads `TEICOPLANINE` (avoparcin), `PENICILLINE G` (clometocillin) and `CLAVENTIN` (amoxicillin/clavulanic acid). No measured comparison yet. |
 
 The boundary and the mapping procedure are agreed design decisions. Historical
 figures above do not validate the revised common audit or settle the remaining
