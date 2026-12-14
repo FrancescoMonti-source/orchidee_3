@@ -1,5 +1,10 @@
 # The portable contract is the product; Rouen is one site
 
+> **Partly superseded** by
+> [ADR-0010](0010-amr-suggests-labels-reviewed-register-decides.md): the
+> consequence on the foundation of the antibiotic and bacterial mappings. The
+> rest of this record stands.
+
 The ORCHIDEE core reads only the site handoff. Site-specific references and
 adapters - including every file under `ref/rouen/` - live outside the core, and
 the core must not be able to read them. Rouen builds and first operates the
@@ -28,8 +33,10 @@ references.
   entity keys. The common audit uses those definitions rather than inferring
   row meanings. A missing definition is a contract gap to resolve in that
   specification.
-- The previous ORCHIDEE antibiotic and bacterial mappings are the foundation
-  for improvement, not a declaration that every existing entry is correct.
+- ~~The previous ORCHIDEE antibiotic and bacterial mappings are the foundation
+  for improvement, not a declaration that every existing entry is correct.~~
+  Superseded by ADR-0010: AMR gives the first suggestion and a reviewed mapping
+  register decides; the previous mappings serve for comparison only.
   The common audit consumes prepared identities rather than interpreting
   local labels; unresolved equivalences and species/complex groupings remain
   mapping dictionary decisions. No dictionary changes are implemented here.
